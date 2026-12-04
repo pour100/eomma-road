@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>엄마에게로 가는 길</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4">
+<link rel="manifest" href="/manifest.webmanifest?v=4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="엄마에게로">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#7fd0ff">
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif}#ld{display:flex;align-items:center;justify-content:center;height:100%;font-size:24px;text-align:center;padding:0 24px}</style>
+</head>
+<body>
+<div id="ld">불러오는 중…</div>
+<script>
+(async()=>{
+  try{
+    const bufs=await Promise.all(['p0.bin','p1.bin','p2.bin','p3.bin','p4.bin','p5.bin','p6.bin','p7.bin'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.arrayBuffer();})));
+    const ds=new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'));
+    let html=await new Response(ds).text();
+    const tags=[...document.head.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"],link[rel="manifest"],meta[name*="app"],meta[name="theme-color"]')].map(e=>e.outerHTML).join('');
+    html=html.replace('<head>','<head>'+tags);
+    document.open();document.write(html);document.close();
+  }catch(e){document.getElementById('ld').textContent='이 브라우저에서는 열 수 없어요. 최신 크롬이나 사파리로 열어주세요.';}
+})();
+</script>
+</body>
+</html>
