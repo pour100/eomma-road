@@ -30,14 +30,20 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: false, reason: "error" });
     }
     // gumroad
+    // GUMROAD_PRODUCT_ID에 쉼표로 여러 개를 넣으면 차례로 확인
     const maxUses = parseInt(c.env("GUMROAD_MAX_USES") || "5", 10) || 5;
-    const r = await fetch("https://api.gumroad.com/v2/licenses/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ product_id: c.env("GUMROAD_PRODUCT_ID"), license_key: key, increment_uses_count: "true" }),
-    });
-    const v = await r.json().catch(() => ({}));
-    if (!v || !v.success) return send(res, 200, { ok: false, reason: "not_found" });
+    const ids = c.env("GUMROAD_PRODUCT_ID").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 3);
+    let v = null;
+    for (const id of ids) {
+      const r = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ product_id: id, license_key: key, increment_uses_count: "true" }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (j && j.success) { v = j; break; }
+    }
+    if (!v) return send(res, 200, { ok: false, reason: "not_found" });
     const p = v.purchase || {};
     if (p.refunded || p.chargebacked || (p.disputed && !p.dispute_won)) return send(res, 200, { ok: false, reason: "refunded" });
     if ((v.uses || 0) > maxUses) return send(res, 200, { ok: false, reason: "too_many" });

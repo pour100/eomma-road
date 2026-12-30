@@ -78,7 +78,7 @@
 - Polar(샌드박스 시험 결제)도 코드에 남아 있음. 둘 다 넣으면 Polar가 우선이니 하나만 넣을 것.
 - 파일: `source/paywall.html`(잠금 화면), `api/_pay.js`(설정), `api/config.js`, `api/verify.js`, `tools/build.sh`(원본 → p*.bin 다시 만들기).
 - Vercel 환경 변수 (확인 전에는 **Preview 환경에만**. Production에 판매처 값이 없으면 운영판은 잠기지 않고 지금처럼 전부 무료):
-  - `GUMROAD_PRODUCT_ID`: Gumroad 상품의 product_id (상품 Content 탭의 License key 칸을 펼치면 보임)
+  - `GUMROAD_PRODUCT_ID`: Gumroad 상품의 product_id (상품 Content 탭의 License key 칸을 펼치면 보임). 쉼표로 3개까지 넣으면 차례로 확인
   - `GUMROAD_BUY_URL`: 상품 판매 페이지 주소(https://….gumroad.com/l/…)
   - `GUMROAD_MAX_USES`(선택): 키 하나로 열 수 있는 횟수, 기본 5
   - `PRICE_LABEL`(선택): 잠금 화면 가격 글자, 기본 "1달러"
