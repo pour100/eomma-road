@@ -81,7 +81,11 @@
   - `GUMROAD_PRODUCT_ID`: Gumroad 상품의 product_id (상품 Content 탭의 License key 칸을 펼치면 보임). 쉼표로 3개까지 넣으면 차례로 확인
   - `GUMROAD_BUY_URL`: 상품 판매 페이지 주소(https://….gumroad.com/l/…)
   - `GUMROAD_MAX_USES`(선택): 키 하나로 열 수 있는 횟수, 기본 5
-  - `PRICE_LABEL`(선택): 잠금 화면 가격 글자, 기본 "1달러"
   - Polar를 쓸 때: `POLAR_ORG_ID`, `POLAR_CHECKOUT_URL`, `POLAR_SERVER`(`sandbox` 기본 또는 `production`)
 - 미리보기 배포에서는 판매처 없이도 시험용 키 `TEST-EOMMA-2026`으로 열 수 있음(운영판에서는 안 통함, `PREVIEW_TEST_KEY`로 바꿀 수 있음).
 - 다시 만들기: `source/game.html` 또는 `source/paywall.html`을 고친 뒤 `sh tools/build.sh`.
+
+## 2026-12-30 (12차) 영문판 (Road to Mom)
+- 게임 안 모든 글자를 영어로 바꿈: 제목 로고 "ROAD TO / MOM"(복셀 픽셀 글자), 부제 "A BABY'S BIG ADVENTURE", 메뉴·힌트·월드·보스·아기·적·아이템 이름, 잠금 화면.
+- 홈 화면 앱 이름·브라우저 탭 제목·manifest: "Road to Mom", lang=en.
+- 잠금 화면에는 가격을 쓰지 않음("Unlock Full Version", "Get Full Version"). 가격은 Gumroad 상품에서만 바꾸면 됨.

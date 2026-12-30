@@ -14,8 +14,7 @@ module.exports = function payConfig() {
     preview, provider, buyUrl, polarApi,
     testMode: provider === "polar" && polarApi.includes("sandbox"),
     on: !!provider || preview,
-    price: env("PRICE_LABEL") || "1달러",
-    testKey: env("PREVIEW_TEST_KEY") || "TEST-EOMMA-2026",
+        testKey: env("PREVIEW_TEST_KEY") || "TEST-EOMMA-2026",
     env,
   };
 };

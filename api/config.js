@@ -5,5 +5,5 @@ const payConfig = require("./_pay.js");
 module.exports = (req, res) => {
   const c = payConfig();
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ on: c.on, buyUrl: c.buyUrl, price: c.price, test: c.testMode });
+  res.status(200).json({ on: c.on, buyUrl: c.buyUrl, test: c.testMode });
 };
