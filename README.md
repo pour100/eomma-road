@@ -70,3 +70,15 @@
 - 앱을 켤 때 잠깐 화면을 가득 채우던 아기 캐릭터 시작 화면을 없애고, 게임 첫 화면 하늘색(#8fd3ff) 한 가지 색만 보이게 바꿈(splash-*-v10.png).
 - 불러오는 화면에서도 캐릭터 그림을 빼고 같은 하늘색만. '불러오는 중…' 글자는 1.5초 넘게 걸릴 때만 보임.
 - 홈 화면 아이콘(-v9)은 그대로.
+
+## 2026-12-30 (11차) 1달러 전체판 잠금 (Gumroad)
+- 월드 1은 무료, 월드 2~5는 '전체판'(1달러)을 열어야 들어갈 수 있음. 잠긴 월드를 누르거나 1-보스를 깨고 '다음 스테이지'를 누르면 잠금 화면이 뜸. 스테이지 선택 화면에도 '전체판 열기' 버튼.
+- 잠금 화면: Gumroad 상품 페이지로 가는 '1달러로 전체판 사기' 버튼, 라이선스 키 입력 칸. 키는 `api/verify.js`가 Gumroad 공식 API(`/v2/licenses/verify`)로 확인하고, 열리면 기기에 저장(`momroad_full`).
+- 환불·지불 거절된 구매는 열리지 않음. 키 하나로 기본 5번(기기 5대)까지 열림.
+- 파일: `source/paywall.html`(잠금 화면), `api/config.js`, `api/verify.js`, `tools/build.sh`(원본 → p*.bin 다시 만들기).
+- Vercel 환경 변수(Production):
+  - `GUMROAD_PRODUCT_ID`: Gumroad 상품의 product_id. **이 값을 넣기 전까지 운영판은 잠기지 않고 지금처럼 전부 무료.**
+  - `GUMROAD_BUY_URL`: 상품 판매 페이지 주소(https://….gumroad.com/l/…).
+  - `GUMROAD_MAX_USES`(선택): 키 하나로 열 수 있는 횟수, 기본 5.
+- 미리보기(Preview) 배포에서는 상품이 없어도 잠금 화면이 켜지고, 시험용 키 `TEST-EOMMA-2026`으로 열 수 있음(운영판에서는 안 통함, `PREVIEW_TEST_KEY`로 바꿀 수 있음).
+- 다시 만들기: `source/game.html` 또는 `source/paywall.html`을 고친 뒤 `sh tools/build.sh`.

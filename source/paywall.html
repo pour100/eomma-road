@@ -1,0 +1,65 @@
+<style>
+#pw{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,40,.6);overflow:auto}
+#pw.on{display:flex}
+#pw .panel{max-width:600px}
+#pw h2{font-size:36px}
+#pw .pwtxt{font-size:24px;line-height:1.5;margin:6px 0 10px}
+#pw .pwsmall{font-size:20px;line-height:1.5;opacity:.9;margin-top:8px}
+#pwKey{display:block;width:100%;margin:10px 0;padding:16px;font-size:24px;font-family:inherit;border-radius:16px;border:3px solid rgba(255,255,255,.4);background:#fff;color:#222;text-align:center}
+#pwMsg{font-size:22px;min-height:30px;margin:6px 0;color:#ffe066}
+#pwBuy{text-decoration:none;text-align:center;box-sizing:border-box}
+.pwBadge{font-size:20px;color:#ffe066;margin-left:6px}
+</style>
+<div id="pw"><div class="panel">
+<h2>🔓 전체판 열기</h2>
+<div class="pwtxt">월드 1은 무료예요.<br>월드 2~5와 엄마를 구하는 마지막 판까지 하려면 전체판이 필요해요.</div>
+<a class="btn pink" id="pwBuy" target="_blank" rel="noopener">1달러로 전체판 사기</a>
+<div class="pwsmall">결제하면 화면과 이메일로 라이선스 키가 와요. 그 키를 아래에 붙여 넣으세요.</div>
+<input id="pwKey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="라이선스 키 붙여 넣기">
+<div id="pwMsg"></div>
+<button class="btn" id="pwOk">키 확인하고 열기</button>
+<button class="btn gray" id="pwClose">닫기</button>
+</div></div>
+<script>
+"use strict";
+window.PW=(()=>{
+  const SK="momroad_full",CK="momroad_paycfg",FREE=5;
+  const $=id=>document.getElementById(id);
+  let full=false,cfg={on:false,buyUrl:""},pend=null,busy=false;
+  try{const v=JSON.parse(localStorage.getItem(SK));full=!!(v&&v.ok)}catch(e){}
+  try{const v=JSON.parse(localStorage.getItem(CK));v&&"object"==typeof v&&(cfg=Object.assign(cfg,v))}catch(e){}
+  const locked=()=>cfg.on&&!full;
+  function setBuy(){const b=$("pwBuy");if(!b)return;const ok=/^https:\/\//.test(cfg.buyUrl||"");b.href=ok?cfg.buyUrl:"#";b.textContent=ok?"1달러로 전체판 사기":"판매 링크 준비 중";b.className=ok?"btn pink":"btn gray";b.onclick=ok?null:(e=>e.preventDefault())}
+  fetch("/api/config",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(!v)return;cfg={on:!!v.on,buyUrl:String(v.buyUrl||"")};try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}setBuy();if($("select")&&!$("select").classList.contains("hidden"))deco()}).catch(()=>{});
+  function open(stage){pend=stage;setBuy();$("pwMsg").textContent="";$("pw").classList.add("on")}
+  function close(){$("pw").classList.remove("on");pend=null}
+  async function check(){
+    if(busy)return;const key=$("pwKey").value.trim();
+    if(key.length<4){$("pwMsg").textContent="라이선스 키를 붙여 넣어 주세요.";return}
+    busy=true;$("pwMsg").textContent="확인하는 중…";
+    try{
+      const r=await fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});
+      const v=await r.json().catch(()=>({}));
+      if(v.ok){full=true;try{localStorage.setItem(SK,JSON.stringify({ok:1,at:Date.now()}))}catch(e){}
+        $("pwMsg").textContent="열렸어요! 🎉";const p=pend;
+        setTimeout(()=>{close();if(p!=null&&"function"==typeof Hn)Hn(p);else if($("select")&&!$("select").classList.contains("hidden")&&"function"==typeof Rn)Rn()},700);
+      }else{
+        const m={not_found:"맞는 키가 아니에요. 다시 확인해 주세요.",refunded:"환불된 구매라서 열 수 없어요.",too_many:"이 키로 열 수 있는 기기 수를 넘었어요.",not_ready:"아직 판매 준비 중이에요.",bad_request:"라이선스 키를 붙여 넣어 주세요."};
+        $("pwMsg").textContent=m[v.reason]||"지금은 확인할 수 없어요. 잠시 뒤 다시 해 주세요.";
+      }
+    }catch(e){$("pwMsg").textContent="인터넷 연결을 확인하고 다시 해 주세요."}
+    busy=false;
+  }
+  function deco(){
+    const ws=document.querySelectorAll("#worlds .world");
+    ws.forEach((w,i)=>{const n=w.querySelector(".wname"),old=n&&n.querySelector(".pwBadge");old&&old.remove();if(n&&i>0&&locked()){const s=document.createElement("span");s.className="pwBadge";s.textContent="🔒 전체판";n.appendChild(s)}});
+    let b=$("pwSelBtn");const pn=$("select")&&$("select").querySelector(".panel");
+    if(locked()&&pn){if(!b){b=document.createElement("button");b.id="pwSelBtn";b.className="btn pink";b.textContent="🔓 전체판 열기 (1달러)";b.onclick=()=>open(null);pn.insertBefore(b,$("btnBackChar"))}}else b&&b.remove();
+  }
+  {
+    setBuy();$("pwOk").onclick=check;$("pwClose").onclick=close;
+    const k=$("pwKey");["keydown","keyup","keypress"].forEach(t=>k.addEventListener(t,e=>{e.stopPropagation();if(t==="keydown"&&e.key==="Enter")check()}));
+  }
+  return{block:t=>t>=FREE&&locked()?(open(t),!0):!1,deco,open,locked};
+})();
+</script>
