@@ -14,7 +14,7 @@
 <h2>🔓 전체판 열기</h2>
 <div class="pwtxt">월드 1은 무료예요.<br>월드 2~5와 엄마를 구하는 마지막 판까지 하려면 전체판이 필요해요.</div>
 <a class="btn pink" id="pwBuy" target="_blank" rel="noopener">1달러로 전체판 사기</a>
-<div class="pwsmall">결제하면 화면과 이메일로 라이선스 키가 와요. 그 키를 아래에 붙여 넣으세요.</div>
+<div class="pwsmall">결제가 끝나면 라이선스 키를 받아요. 그 키를 아래에 붙여 넣으세요.</div>
 <input id="pwKey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="라이선스 키 붙여 넣기">
 <div id="pwMsg"></div>
 <button class="btn" id="pwOk">키 확인하고 열기</button>
@@ -25,12 +25,12 @@
 window.PW=(()=>{
   const SK="momroad_full",CK="momroad_paycfg",FREE=5;
   const $=id=>document.getElementById(id);
-  let full=false,cfg={on:false,buyUrl:""},pend=null,busy=false;
+  let full=false,cfg={on:false,buyUrl:"",price:"1달러",test:false},pend=null,busy=false;
   try{const v=JSON.parse(localStorage.getItem(SK));full=!!(v&&v.ok)}catch(e){}
   try{const v=JSON.parse(localStorage.getItem(CK));v&&"object"==typeof v&&(cfg=Object.assign(cfg,v))}catch(e){}
   const locked=()=>cfg.on&&!full;
-  function setBuy(){const b=$("pwBuy");if(!b)return;const ok=/^https:\/\//.test(cfg.buyUrl||"");b.href=ok?cfg.buyUrl:"#";b.textContent=ok?"1달러로 전체판 사기":"판매 링크 준비 중";b.className=ok?"btn pink":"btn gray";b.onclick=ok?null:(e=>e.preventDefault())}
-  fetch("/api/config",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(!v)return;cfg={on:!!v.on,buyUrl:String(v.buyUrl||"")};try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}setBuy();if($("select")&&!$("select").classList.contains("hidden"))deco()}).catch(()=>{});
+  function setBuy(){const b=$("pwBuy");if(!b)return;const ok=/^https:\/\//.test(cfg.buyUrl||"");b.href=ok?cfg.buyUrl:"#";b.textContent=ok?cfg.price+"로 전체판 사기"+(cfg.test?" (시험 결제)":""):"판매 링크 준비 중";b.className=ok?"btn pink":"btn gray";b.onclick=ok?null:(e=>e.preventDefault())}
+  fetch("/api/config",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(!v)return;cfg={on:!!v.on,buyUrl:String(v.buyUrl||""),price:String(v.price||"1달러"),test:!!v.test};try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}setBuy();if($("select")&&!$("select").classList.contains("hidden"))deco()}).catch(()=>{});
   function open(stage){pend=stage;setBuy();$("pwMsg").textContent="";$("pw").classList.add("on")}
   function close(){$("pw").classList.remove("on");pend=null}
   async function check(){
@@ -54,7 +54,7 @@ window.PW=(()=>{
     const ws=document.querySelectorAll("#worlds .world");
     ws.forEach((w,i)=>{const n=w.querySelector(".wname"),old=n&&n.querySelector(".pwBadge");old&&old.remove();if(n&&i>0&&locked()){const s=document.createElement("span");s.className="pwBadge";s.textContent="🔒 전체판";n.appendChild(s)}});
     let b=$("pwSelBtn");const pn=$("select")&&$("select").querySelector(".panel");
-    if(locked()&&pn){if(!b){b=document.createElement("button");b.id="pwSelBtn";b.className="btn pink";b.textContent="🔓 전체판 열기 (1달러)";b.onclick=()=>open(null);pn.insertBefore(b,$("btnBackChar"))}}else b&&b.remove();
+    if(locked()&&pn){if(!b){b=document.createElement("button");b.id="pwSelBtn";b.className="btn pink";b.textContent="🔓 전체판 열기 ("+cfg.price+")";b.onclick=()=>open(null);pn.insertBefore(b,$("btnBackChar"))}}else b&&b.remove();
   }
   {
     setBuy();$("pwOk").onclick=check;$("pwClose").onclick=close;
