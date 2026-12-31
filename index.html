@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Road to Mom</title>
+<title>엄마에게로 가는 길</title>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v9.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-v9.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192-v9.png">
 <link rel="manifest" href="/manifest.webmanifest?v=10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Road to Mom">
-<meta name="application-name" content="Road to Mom">
+<meta name="apple-mobile-web-app-title" content="엄마에게로">
+<meta name="application-name" content="엄마에게로">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#76c8ff">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash-1290x2796-v10.png">
@@ -57,7 +57,7 @@
 <style>html,body{margin:0;height:100%;background:#8fd3ff;color:#3c1e32;font-family:system-ui,sans-serif}#ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:100%;font-size:24px;font-weight:700;text-align:center;padding:0 24px}#ldt{opacity:0;animation:ldin .3s 1.5s forwards}@keyframes ldin{to{opacity:1}}</style>
 </head>
 <body>
-<div id="ld"><span id="ldt">Loading…</span></div>
+<div id="ld"><span id="ldt">불러오는 중…</span></div>
 <script>
 (async()=>{
   try{
@@ -67,7 +67,7 @@
     const tags=[...document.head.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"],link[rel="manifest"],link[rel="apple-touch-startup-image"],meta[name*="app"],meta[name="theme-color"]')].map(e=>e.outerHTML).join('');
     html=html.replace('<head>','<head>'+tags);
     document.open();document.write(html);document.close();
-  }catch(e){document.getElementById('ldt').textContent='This browser can’t open the game. Please use the latest Chrome or Safari.';}
+  }catch(e){document.getElementById('ldt').textContent='이 브라우저에서는 열 수 없어요. 최신 크롬이나 사파리로 열어주세요.';}
 })();
 </script>
 </body>
